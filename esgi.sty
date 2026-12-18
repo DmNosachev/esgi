@@ -90,7 +90,6 @@
 \ifKV@esgi@color
   \definecolor{colorMain}{HTML}{001D55}
   \definecolor{colorURL}{HTML}{0b0147}
-  % таблицы серый фон
   \definecolor{colorTbGray}{HTML}{E6E6E6}
 \else
   \colorlet{colorMain}{Black}
@@ -853,7 +852,7 @@ pdftitle={\esgiYear{} Т. \esgiVol{}. № \esgiNum{}.}, luatex]{hyperref}
     \end{flushleft}
 }
 
-\NewDocumentCommand \esgiEmail {s m } {%
+\NewDocumentCommand \esgiEmail { s m } {%
   \IfBooleanTF #1 {%
     \begin{flushleft}
       {\itshape \href{mailto:#2}{#2}}
