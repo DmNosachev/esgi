@@ -85,6 +85,14 @@ with open(texFile, 'r', encoding='utf-8') as openFile:
 # Диапазоны чисел "5---10" → короткое тире "5–10"
     content = re.sub(r'(\d+)---(\d+)', r'\1–\2', content)
 
+# URL внутри \textless ... \textgreater → \textless \url{URL}\textgreater
+# Распознаём http:// и https://, схему http:// приводим к https://.
+# Размещено перед DOI-паттерном, чтобы DOI внутри угловых скобок не обрабатывался дважды.
+    patternAngleUrl = re.compile(r'\\textless\s*(https?://\S+?)\s*\\textgreater')
+    content = patternAngleUrl.sub(
+        lambda m: r'\textless \url{' + re.sub(r'^http://', 'https://', m.group(1)) + r'}\textgreater',
+        content)
+
 # DOI-ссылки → \url{...} (завершающая пунктуация остаётся снаружи)
     content = re.sub(r'(?<!\\url\{)(https://doi\.org/[^\s}]+)',
                      lambda m: '\\url{' + m.group(1).rstrip('.,;)]') + '}', content)
@@ -94,9 +102,11 @@ with open(texFile, 'r', encoding='utf-8') as openFile:
     content = re.sub(patternEmail, r'\\href{mailto:\1}{\\textit{\1}},', content)
 
 # Дефис в длинных составных словах (обе части длиннее 3 символов) → "=
+# Обрабатываются только слова с кириллицей: обе части должны состоять только из кириллических букв.
 # Содержимое \url{...} защищено: перехватывается первой альтернативой и возвращается без изменений.
 # Lookahead не поглощает слово после дефиса — корректно обрабатываются цепочки "слово-слово-слово"
-    patternHyphen = re.compile(r'(\\url\{[^}]*\})|([А-Яа-яЁёA-Za-z]{4,})-(?=[А-Яа-яЁёA-Za-z]{4})')
+# Lookbehind (?<![А-Яа-яЁёA-Za-z]) не даёт захватить «хвост» смешанного токена.
+    patternHyphen = re.compile(r'(\\url\{[^}]*\})|(?<![А-Яа-яЁёA-Za-z])([А-Яа-яЁё]{4,})-(?=[А-Яа-яЁё]{4})')
     content = patternHyphen.sub(
         lambda m: m.group(1) if m.group(1) else m.group(2) + '"=',
         content)
